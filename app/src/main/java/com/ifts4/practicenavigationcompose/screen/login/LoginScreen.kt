@@ -107,10 +107,11 @@ fun LoginScreenContent(
                 }
 
                 is LoginUiState.Content -> {
-                    LoginFormView(
+                    LoginContent(
                         modifier = Modifier
                             .fillMaxSize()
-                            .padding(paddingValues),
+                            .padding(paddingValues)
+                            .imePadding(),
                         userName = uiState.userName,
                         password = uiState.password,
                         fingerPrint = uiState.fingerPrint,
@@ -122,10 +123,11 @@ fun LoginScreenContent(
 
                 is LoginUiState.Error -> {
                     // Error general - mostrar formulario con errores
-                    LoginFormView(
+                    LoginContent(
                         modifier = Modifier
                             .fillMaxSize()
-                            .padding(paddingValues),
+                            .padding(paddingValues)
+                            .imePadding(),
                         userName = "",
                         password = "",
                         fingerPrint = false,
@@ -138,6 +140,18 @@ fun LoginScreenContent(
                 // Success NO se maneja aquí - lo maneja el Owner
                 is LoginUiState.Success -> { /* Owner handles this */
                 }
+            }
+
+            // Footer único: visible en todos los estados del login excepto Success
+            val showFooter = uiState !is LoginUiState.Success
+            if (showFooter) {
+                LoginFooter(
+                    onAction = onAction,
+                    modifier = Modifier
+                        .align(Alignment.BottomCenter)
+                        .navigationBarsPadding()
+                        .padding(bottom = 16.dp)
+                )
             }
         }
     }
@@ -173,32 +187,11 @@ private fun GradientBackground() {
 }
 
 /**
- * ═══════════════════════════════════════════════════════════════════════
- * LOGIN FORM VIEW - FORMULARIO DE LOGIN
- * ═══════════════════════════════════════════════════════════════════════
- *
- * ✅ Componente puro que solo renderiza el formulario
- * ✅ Recibe valores del estado y dispara acciones
- * ✅ NO maneja estado local - todo viene del ViewModel
- * ✅ Layout responsivo con weight (sin hardcodear alturas)
- *
- * ESTRUCTURA DEL LAYOUT (con weights para responsividad):
- * ┌─────────────────────────────────────────┐
- * │ Spacer (24.dp fijo)                     │ ← Padding top
- * │ LoginHeader (Logo + Título)             │ ← Tamaño fijo
- * │ Spacer (weight = 0.2f)                  │ ← 20% del espacio - Empuja inputs abajo
- * │ LoginFormInputs (Email + Password)      │ ← Tamaño fijo
- * │ Spacer (16.dp fijo)                     │ ← Separación
- * │ Checkbox ("recordar usuario")           │ ← Tamaño fijo
- * │ Spacer (weight = 1f)                    │ ← 80% del espacio - Empuja botón al bottom
- * │ ButtonComponent ("Ingresar")            │ ← Tamaño fijo
- * │ Spacer (24.dp fijo)                     │ ← Separación
- * │ LoginFooter (OR + Sign up)              │ ← Tamaño fijo
- * │ Spacer (24.dp fijo)                     │ ← Padding bottom
- * └─────────────────────────────────────────┘
+ * Content (lego): Header + Inputs + Checkbox + Button
+ * Scrollable, sin footer. Reutilizable para cualquier estado.
  */
 @Composable
-private fun LoginFormView(
+private fun LoginContent(
     userName: String,
     password: String,
     isUserNameError: Boolean,
@@ -216,12 +209,11 @@ private fun LoginFormView(
         horizontalAlignment = Alignment.CenterHorizontally,
         modifier = modifier
             .fillMaxSize()
-            .padding(horizontal = 16.dp)  // Padding horizontal general
+            .padding(horizontal = 8.dp)  // Padding horizontal general
     ) {
         // ═══════════════════════════════════════════════════════════════
-        // 1. PADDING TOP (fijo)
-        // ═══════════════════════════════════════════════════════════════
-        Spacer(modifier = Modifier.height(24.dp))
+        // 1. PADDING TOP (un poco mayor para separar del status bar)
+        Spacer(modifier = Modifier.height(48.dp))
 
         // ═══════════════════════════════════════════════════════════════
         // 2. HEADER: Logo + Título (tamaño fijo)
@@ -229,9 +221,8 @@ private fun LoginFormView(
         LoginHeader()
 
         // ═══════════════════════════════════════════════════════════════
-        // 3. SPACER: Empuja los inputs hacia abajo (20% del espacio)
-        // ═══════════════════════════════════════════════════════════════
-        Spacer(modifier = Modifier.weight(0.2f))
+        // 3. SEPARACIÓN: Inputs más abajo del header
+        Spacer(modifier = Modifier.height(120.dp))
 
         // ═══════════════════════════════════════════════════════════════
         // 4. FORM INPUTS: Email + Password (tamaño fijo)
@@ -245,56 +236,44 @@ private fun LoginFormView(
         )
 
         // ═══════════════════════════════════════════════════════════════
-        // 5. SEPARACIÓN (fijo)
-        // ═══════════════════════════════════════════════════════════════
-        Spacer(modifier = Modifier.height(16.dp))
+        // 5. Separación pequeña antes del checkbox
+        Spacer(modifier = Modifier.height(12.dp))
 
         // ═══════════════════════════════════════════════════════════════
-        // 6. CHECKBOX: Recordar usuario (tamaño fijo)
+        // 6. CHECKBOX: Show/Hide password (tamaño fijo)
         // ═══════════════════════════════════════════════════════════════
+        // Checkbox alineado a la izquierda, sin padding extra
         CheckboxAndTextComponent(
             params = CheckboxAndTextComponentParams(
-                text = "recordar usuario",
+                text = "Recordar usuario",
                 id = CheckboxAndTextComponentParamsId.ENABLE_FINGER_PRINT,
                 checked = fingerPrint,
             ),
             onClick = {
                 onAction(LoginUiAction.OnCheckFingerPrint)
-            }
+            },
+            modifier = Modifier
+                .align(Alignment.Start)
+                .padding(start = 26.dp)
         )
 
         // ═══════════════════════════════════════════════════════════════
-        // 7. SPACER: Empuja el botón al bottom (80% del espacio restante)
-        // ═══════════════════════════════════════════════════════════════
-        Spacer(modifier = Modifier.weight(1f))
+        // 7. Espacio antes del botón
+        Spacer(modifier = Modifier.height(100.dp))
 
         // ═══════════════════════════════════════════════════════════════
-        // 8. BUTTON: Ingresar (tamaño fijo, cerca del bottom)
+        // 8. BUTTON: Login (justo después de los inputs)
         // ═══════════════════════════════════════════════════════════════
+        // Botón visible (rellena ancho)
         ButtonComponent(
             params = ButtonComponentParams(
-                text = "Ingresar",
+                text = "Login",
                 enabled = isFormValid
             ),
             onClick = {
                 onAction(LoginUiAction.BtnLoginClick(name = userName, password = password))
             }
         )
-
-        // ═══════════════════════════════════════════════════════════════
-        // 9. SEPARACIÓN (fijo)
-        // ═══════════════════════════════════════════════════════════════
-        Spacer(modifier = Modifier.height(24.dp))
-
-        // ═══════════════════════════════════════════════════════════════
-        // 10. FOOTER: OR + Sign up (tamaño fijo)
-        // ═══════════════════════════════════════════════════════════════
-        LoginFooter(onAction = onAction)
-        
-        // ═══════════════════════════════════════════════════════════════
-        // 11. PADDING BOTTOM (fijo)
-        // ═══════════════════════════════════════════════════════════════
-        Spacer(modifier = Modifier.height(24.dp))
     }
 }
 
@@ -308,10 +287,10 @@ private fun LoginFormView(
  * 2. Texto "Don't have an account? Sign up"
  */
 @Composable
-private fun LoginFooter(onAction: (LoginUiAction) -> Unit) {
+private fun LoginFooter(onAction: (LoginUiAction) -> Unit, modifier: Modifier = Modifier) {
     Column(
         horizontalAlignment = Alignment.CenterHorizontally,
-        modifier = Modifier.fillMaxWidth()
+        modifier = modifier.fillMaxWidth()
     ) {
         // ═══════════════════════════════════════════════════════════════
         // Separador: ────── OR ──────
@@ -445,7 +424,7 @@ private fun LoginFormInputs(
         // Password field
         TextFieldComponent(
             params = TextFieldComponentParams(
-                value = password,
+            value = password,
                 placeholder = "password",
                 type = MySimpleTextFieldType.PASSWORD,
                 isError = isPasswordError

@@ -78,50 +78,47 @@ fun CheckboxAndTextComponent(
     params: CheckboxAndTextComponentParams,
     onClick: () -> Unit
 ) {
-    Box(modifier = modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-        val isChecked = params.checked
-        val colors = if (isChecked) params.enabledState else params.disabledState
+    val isChecked = params.checked
+    val colors = if (isChecked) params.enabledState else params.disabledState
 
-        Row(
-            verticalAlignment = Alignment.CenterVertically,
-            modifier = modifier
-                .clickable { onClick() }
-                .padding(8.dp)
+    Row(
+        verticalAlignment = Alignment.CenterVertically,
+        modifier = modifier
+            .clickable { onClick() }
+            .padding(4.dp)
+    ) {
+        // Contenedor con degradado detrás del checkbox
+        Box(
+            modifier = Modifier
+                .size(24.dp)
+                .clip(RoundedCornerShape(4.dp))
+                .then(
+                    if (isChecked)
+                        Modifier.background(Brush.linearGradient(colors.backgroundColors))
+                    else
+                        Modifier
+                            .background(Color.Transparent)
+                            .border(2.dp, Color.Gray, RoundedCornerShape(4.dp))
+                ),
+            contentAlignment = Alignment.Center
         ) {
-
-            // Contenedor con degradado detrás del checkbox
-            Box(
-                modifier = Modifier
-                    .size(24.dp)
-                    .clip(RoundedCornerShape(4.dp))
-                    .then(
-                        if (isChecked)
-                            Modifier.background(Brush.linearGradient(colors.backgroundColors))
-                        else
-                            Modifier
-                                .background(Color.Transparent)
-                                .border(2.dp, Color.Gray, RoundedCornerShape(4.dp))
-                    ),
-                contentAlignment = Alignment.Center
-            ) {
-                Checkbox(
-                    checked = isChecked,
-                    onCheckedChange = { onClick() },
-                    colors = CheckboxDefaults.colors(
-                        checkedColor = Color.Transparent,
-                        uncheckedColor = Color.Transparent,
-                        checkmarkColor = if (isChecked) Color.White else Color.Transparent
-                    )
+            Checkbox(
+                checked = isChecked,
+                onCheckedChange = { onClick() },
+                colors = CheckboxDefaults.colors(
+                    checkedColor = Color.Transparent,
+                    uncheckedColor = Color.Transparent,
+                    checkmarkColor = if (isChecked) Color.White else Color.Transparent
                 )
-            }
-
-            Spacer(modifier = Modifier.width(8.dp))
-
-            Text(
-                text = params.text,
-                color = colors.textColor
             )
         }
+
+        Spacer(modifier = Modifier.width(8.dp))
+
+        Text(
+            text = params.text,
+            color = colors.textColor
+        )
     }
 }
 
