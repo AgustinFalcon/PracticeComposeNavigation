@@ -1,13 +1,16 @@
 package com.ifts4.practicenavigationcompose.screen.login
 
 import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewModelScope
 import com.ifts4.practicenavigationcompose.navigation.core.client.AppCallbackAction
 import com.ifts4.practicenavigationcompose.navigation.core.client.AppCallbackManager
 import com.ifts4.practicenavigationcompose.screen.login.model.LoginUiAction
 import com.ifts4.practicenavigationcompose.screen.login.model.LoginUiState
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.launch
 
 /**
  * ===== LOGIN VIEWMODEL =====
@@ -23,21 +26,32 @@ import kotlinx.coroutines.flow.asStateFlow
 class LoginViewModel(
     private val callbackManager: AppCallbackManager
 ) : ViewModel() {
-
-    // ✅ Estado inicial debe ser Content para que el usuario pueda interactuar
-    private val _uiState = MutableStateFlow<LoginUiState>(LoginUiState.Content(
-        userName = "",
-        password = "",
-        isUserNameError = false,
-        isPasswordError = false
-    ))
+    private val _uiState = MutableStateFlow<LoginUiState>(LoginUiState.Loading)
     val uiState: StateFlow<LoginUiState> get() = _uiState.asStateFlow()
 
+    init {
+        viewModelScope.launch {
+            delay(2000)
+            
+            // Cambia a Content para mostrar la pantalla de login
+            _uiState.value = LoginUiState.Content(
+                userName = "",
+                password = "",
+                fingerPrint = false,
+                isUserNameError = false,
+                isPasswordError = false
+            )
+        }
+    }
 
     val onUiAction: (LoginUiAction) -> Unit = { action ->
         when(action) {
             is LoginUiAction.BtnLoginClick -> {
-                validateDataLogin(action.name, action.password)
+                // ✅ Lee los datos del estado actual
+                val currentState = _uiState.value
+                if (currentState is LoginUiState.Content) {
+                    validateDataLogin(currentState.userName, currentState.password)
+                }
             }
 
             is LoginUiAction.GoToRegister -> {
@@ -45,11 +59,11 @@ class LoginViewModel(
             }
 
             is LoginUiAction.OnUserNameChange -> {
-                updateUserName(action.newValue)
+                updateUserName(action.newName)
             }
 
             is LoginUiAction.OnPasswordChange -> {
-                updatePassword(action.newValue)
+                updatePassword(action.newPassword)
             }
 
             is LoginUiAction.OnCheckFingerPrint -> {

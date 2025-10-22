@@ -6,6 +6,8 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Fingerprint
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
@@ -27,7 +29,6 @@ import com.ifts4.practicenavigationcompose.component.ButtonComponentParams
 import com.ifts4.practicenavigationcompose.component.CheckboxAndTextComponent
 import com.ifts4.practicenavigationcompose.component.CheckboxAndTextComponentParams
 import com.ifts4.practicenavigationcompose.component.CheckboxAndTextComponentParamsId
-import com.ifts4.practicenavigationcompose.component.CheckboxVisualState
 import com.ifts4.practicenavigationcompose.component.MySimpleTextFieldType
 import com.ifts4.practicenavigationcompose.component.TextFieldComponent
 import com.ifts4.practicenavigationcompose.component.TextFieldComponentParams
@@ -60,34 +61,33 @@ import com.ifts4.practicenavigationcompose.ui.theme.*
  */
 
 /**
- * ===== LOGIN SCREEN - FUNCIÓN PRINCIPAL =====
- *
- * ✅ Esta función maneja el ViewModel y observa el estado
- * Sigue el patrón de separación UI-Dependencias
+ * ═══════════════════════════════════════════════════════════════════════
+ * LOGIN SCREEN CONTENT - UI PURA (sin dependencias)
+ * ═══════════════════════════════════════════════════════════════════════
+ * 
+ * ✅ NOTA: El Owner (LoginScreenOwner) maneja el ViewModel y colecta el estado
+ * ✅ Esta función solo recibe el estado y callbacks → UI pura sin dependencias
+ * ═══════════════════════════════════════════════════════════════════════
+ * 
+ * ✅ RESPONSABILIDAD: Manejar variaciones de UI DENTRO del login
+ * ✅ NO tiene dependencias externas (ViewModel, Hilt, Koin)
+ * ✅ Se puede usar en Previews sin problemas
+ * 
+ * CUANDO SE USA WHEN:
+ * 
+ * WHEN de la CONTENT (este archivo):
+ * - Loading  → Spinner de carga
+ * - Content  → Formulario + Footer
+ * - Error    → Formulario con errores + Footer
+ * → Decide VARIACIONES DE UI dentro de la misma pantalla
+ * 
+ * WHEN del OWNER (LoginScreenOwner):
+ * - Loading/Content/Error → LoginScreenContent (esta función)
+ * - Success → LoginSuccessScreen (pantalla DIFERENTE)
+ * → Decide QUÉ PANTALLA mostrar (navegación entre pantallas)
  */
 @Composable
 fun LoginScreen(
-    viewModel: LoginViewModel,
-    modifier: Modifier = Modifier
-) {
-    val uiState by viewModel.uiState.collectAsState()
-
-    LoginScreenContent(
-        uiState = uiState,
-        onAction = viewModel.onUiAction,
-        modifier = modifier
-    )
-}
-
-/**
- * ===== LOGIN SCREEN CONTENT - UI PURA =====
- *
- * ✅ Esta función NO tiene dependencias externas
- * ✅ Solo maneja estados de UI (Loading, Content, Error)
- * ✅ Estados de navegación (Success) los maneja el Owner
- */
-@Composable
-fun LoginScreenContent(
     uiState: LoginUiState,
     onAction: (LoginUiAction) -> Unit,
     modifier: Modifier = Modifier
@@ -97,10 +97,12 @@ fun LoginScreenContent(
     ) { paddingValues ->
 
         Box(modifier = Modifier.fillMaxSize()) {
-            // Fondo con gradiente
+            // Fondo con gradiente (opcional)
             //GradientBackground()
 
-            // ✅ Solo manejamos estados de UI internos
+            // ═══════════════════════════════════════════════════════════
+            // WHEN: Decide qué variación de UI mostrar
+            // ═══════════════════════════════════════════════════════════
             when (uiState) {
                 is LoginUiState.Loading -> {
                     LoadingView()
@@ -119,10 +121,17 @@ fun LoginScreenContent(
                         isPasswordError = uiState.isPasswordError,
                         onAction = onAction
                     )
+
+                    LoginFooter(
+                        onAction = onAction,
+                        modifier = Modifier
+                            .align(Alignment.BottomCenter)
+                            .navigationBarsPadding()
+                            .padding(bottom = 16.dp)
+                    )
                 }
 
                 is LoginUiState.Error -> {
-                    // Error general - mostrar formulario con errores
                     LoginContent(
                         modifier = Modifier
                             .fillMaxSize()
@@ -135,23 +144,19 @@ fun LoginScreenContent(
                         isPasswordError = true,
                         onAction = onAction
                     )
+
+                    LoginFooter(
+                        onAction = onAction,
+                        modifier = Modifier
+                            .align(Alignment.BottomCenter)
+                            .navigationBarsPadding()
+                            .padding(bottom = 16.dp)
+                    )
                 }
 
-                // Success NO se maneja aquí - lo maneja el Owner
-                is LoginUiState.Success -> { /* Owner handles this */
-                }
-            }
-
-            // Footer único: visible en todos los estados del login excepto Success
-            val showFooter = uiState !is LoginUiState.Success
-            if (showFooter) {
-                LoginFooter(
-                    onAction = onAction,
-                    modifier = Modifier
-                        .align(Alignment.BottomCenter)
-                        .navigationBarsPadding()
-                        .padding(bottom = 16.dp)
-                )
+                // Success NO se maneja aquí
+                // El OWNER decide navegar a otra pantalla completamente diferente
+                is LoginUiState.Success -> { /* Owner handles navigation */ }
             }
         }
     }
@@ -172,17 +177,7 @@ private fun GradientBackground() {
     Box(
         modifier = Modifier
             .fillMaxSize()
-            .background(
-                brush = Brush.verticalGradient(
-                    colors = listOf(
-                        DegradeBackground1,
-                        DegradeBackground2,
-                        DegradeBackground3,
-                        DegradeBackground4,
-                        DegradeBackground5,
-                    ),
-                )
-            )
+            .background(brush = BackgroundScreenGradientBrush)
     )
 }
 
@@ -209,24 +204,14 @@ private fun LoginContent(
         horizontalAlignment = Alignment.CenterHorizontally,
         modifier = modifier
             .fillMaxSize()
-            .padding(horizontal = 8.dp)  // Padding horizontal general
+            .padding(horizontal = 8.dp)
     ) {
-        // ═══════════════════════════════════════════════════════════════
-        // 1. PADDING TOP (un poco mayor para separar del status bar)
         Spacer(modifier = Modifier.height(48.dp))
 
-        // ═══════════════════════════════════════════════════════════════
-        // 2. HEADER: Logo + Título (tamaño fijo)
-        // ═══════════════════════════════════════════════════════════════
         LoginHeader()
 
-        // ═══════════════════════════════════════════════════════════════
-        // 3. SEPARACIÓN: Inputs más abajo del header
         Spacer(modifier = Modifier.height(120.dp))
 
-        // ═══════════════════════════════════════════════════════════════
-        // 4. FORM INPUTS: Email + Password (tamaño fijo)
-        // ═══════════════════════════════════════════════════════════════
         LoginFormInputs(
             userName = userName,
             password = password,
@@ -235,43 +220,32 @@ private fun LoginContent(
             onAction = onAction
         )
 
-        // ═══════════════════════════════════════════════════════════════
-        // 5. Separación pequeña antes del checkbox
         Spacer(modifier = Modifier.height(12.dp))
 
-        // ═══════════════════════════════════════════════════════════════
-        // 6. CHECKBOX: Show/Hide password (tamaño fijo)
-        // ═══════════════════════════════════════════════════════════════
-        // Checkbox alineado a la izquierda, sin padding extra
         CheckboxAndTextComponent(
             params = CheckboxAndTextComponentParams(
-                text = "Recordar usuario",
+                text = "activar login con huella",
                 id = CheckboxAndTextComponentParamsId.ENABLE_FINGER_PRINT,
                 checked = fingerPrint,
+                endIcon = Icons.Default.Fingerprint
             ),
             onClick = {
                 onAction(LoginUiAction.OnCheckFingerPrint)
             },
             modifier = Modifier
                 .align(Alignment.Start)
-                .padding(start = 26.dp)
+                .padding(horizontal = 26.dp)
         )
 
-        // ═══════════════════════════════════════════════════════════════
-        // 7. Espacio antes del botón
         Spacer(modifier = Modifier.height(100.dp))
 
-        // ═══════════════════════════════════════════════════════════════
-        // 8. BUTTON: Login (justo después de los inputs)
-        // ═══════════════════════════════════════════════════════════════
-        // Botón visible (rellena ancho)
         ButtonComponent(
             params = ButtonComponentParams(
                 text = "Login",
                 enabled = isFormValid
             ),
             onClick = {
-                onAction(LoginUiAction.BtnLoginClick(name = userName, password = password))
+                onAction(LoginUiAction.BtnLoginClick)
             }
         )
     }
@@ -322,9 +296,6 @@ private fun LoginFooter(onAction: (LoginUiAction) -> Unit, modifier: Modifier = 
             )
         }
 
-        // ═══════════════════════════════════════════════════════════════
-        // Link a registro: "Don't have an account? Sign up"
-        // ═══════════════════════════════════════════════════════════════
         Spacer(modifier = Modifier.height(16.dp))
 
         Row(
@@ -414,11 +385,10 @@ private fun LoginFormInputs(
                 isError = isUserNameError
             ),
             onValueChange = { newName ->
-                onAction(LoginUiAction.OnUserNameChange(newValue = newName))
+                onAction(LoginUiAction.OnUserNameChange(newName = newName))
             }
         )
 
-        // Separación entre inputs
         Spacer(modifier = Modifier.height(16.dp))
 
         // Password field
@@ -430,7 +400,7 @@ private fun LoginFormInputs(
                 isError = isPasswordError
             ),
             onValueChange = { newPassword ->
-                onAction(LoginUiAction.OnPasswordChange(newValue = newPassword))
+                onAction(LoginUiAction.OnPasswordChange(newPassword = newPassword))
             }
         )
     }
@@ -438,18 +408,32 @@ private fun LoginFormInputs(
 
 
 /**
- * ===== PREVIEW - UI PURA SIN DEPENDENCIAS =====
- *
+ * ═══════════════════════════════════════════════════════════════════════
+ * PREVIEWS - UI PURA SIN DEPENDENCIAS
+ * ═══════════════════════════════════════════════════════════════════════
+ * 
  * ✅ Usa LoginScreenContent con datos mock
  * ✅ No requiere ViewModel ni Hilt
+ * ✅ Demuestra el patrón de separación UI-Dependencias
  */
-@Preview(showBackground = true)
+
+@Preview(showBackground = true, name = "1. Loading State")
 @Composable
-fun LoginScreenPreview() {
-    LoginScreenContent(
+fun LoginScreenLoadingPreview() {
+    LoginScreen(
+        uiState = LoginUiState.Loading,
+        onAction = {}
+    )
+}
+
+@Preview(showBackground = true, name = "2. Content - Empty")
+@Composable
+fun LoginScreenEmptyPreview() {
+    LoginScreen(
         uiState = LoginUiState.Content(
             userName = "",
             password = "",
+            fingerPrint = false,
             isUserNameError = false,
             isPasswordError = false
         ),
@@ -457,13 +441,29 @@ fun LoginScreenPreview() {
     )
 }
 
-@Preview(showBackground = true)
+@Preview(showBackground = true, name = "3. Content - Filled")
+@Composable
+fun LoginScreenFilledPreview() {
+    LoginScreen(
+        uiState = LoginUiState.Content(
+            userName = "agustin",
+            password = "1234",
+            fingerPrint = true,
+            isUserNameError = false,
+            isPasswordError = false
+        ),
+        onAction = {}
+    )
+}
+
+@Preview(showBackground = true, name = "4. Content - With Errors")
 @Composable
 fun LoginScreenWithErrorPreview() {
-    LoginScreenContent(
+    LoginScreen(
         uiState = LoginUiState.Content(
             userName = "user",
             password = "pass",
+            fingerPrint = false,
             isUserNameError = true,
             isPasswordError = true
         ),
@@ -471,11 +471,11 @@ fun LoginScreenWithErrorPreview() {
     )
 }
 
-@Preview(showBackground = true)
+@Preview(showBackground = true, name = "5. Error State")
 @Composable
-fun LoginScreenSuccessPreview() {
-    LoginScreenContent(
-        uiState = LoginUiState.Success,
+fun LoginScreenErrorStatePreview() {
+    LoginScreen(
+        uiState = LoginUiState.Error,
         onAction = {}
     )
 }

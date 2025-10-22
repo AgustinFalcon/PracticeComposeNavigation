@@ -13,18 +13,6 @@ import androidx.compose.ui.Modifier
 import com.ifts4.practicenavigationcompose.screen.login.model.LoginUiState
 import org.koin.androidx.compose.koinViewModel
 
-/**
- * ===== LOGIN SCREEN OWNER - ORQUESTADOR =====
- * 
- * ✅ RESPONSABILIDADES DEL OWNER:
- * 1. Manejar navegación entre pantallas diferentes
- * 2. Reaccionar a estados de navegación (Success, Error crítico)
- * 3. Coordinar flujos entre múltiples screens
- * 
- * ❌ NO ES RESPONSABILIDAD DEL OWNER:
- * - Manejar estados internos de UI (loading, validaciones)
- * - Esos los maneja cada Screen individualmente
- */
 @Composable
 fun LoginScreenOwner(
     modifier: Modifier = Modifier,
@@ -33,12 +21,13 @@ fun LoginScreenOwner(
     val uiState by viewModel.uiState.collectAsState()
 
     when (uiState) {
-        // Estados de UI → Delegar a la Screen
+        // Estados de UI → Delegar directamente a Content (sin capa intermedia)
         is LoginUiState.Loading,
         is LoginUiState.Content,
         is LoginUiState.Error -> {
             LoginScreen(
-                viewModel = viewModel,
+                uiState = uiState,
+                onAction = viewModel.onUiAction,
                 modifier = modifier
             )
         }

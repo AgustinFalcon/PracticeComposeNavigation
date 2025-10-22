@@ -3,8 +3,9 @@ package com.ifts4.practicenavigationcompose.di
 import com.ifts4.practicenavigationcompose.navigation.core.client.AppCallbackManager
 import com.ifts4.practicenavigationcompose.navigation.route.AppCallbackManagerImpl
 import com.ifts4.practicenavigationcompose.screen.login.LoginViewModel
+import com.ifts4.practicenavigationcompose.screen.registry.RegisterViewModel
 import com.ifts4.practicenavigationcompose.screen.splash.SplashViewModel
-import org.koin.androidx.viewmodel.dsl.viewModel
+import org.koin.core.module.dsl.viewModelOf
 import org.koin.dsl.module
 
 /**
@@ -38,28 +39,23 @@ val appModule = module {
     }
 
     /**
-     * VIEWMODELS
+     * VIEWMODELS (Sintaxis moderna de Koin)
      * 
-     * Los ViewModels se registran con scope "viewModel" especial de Koin.
+     * Los ViewModels se registran con "viewModelOf" (DSL moderno).
      * Esto permite que Koin maneje su lifecycle automáticamente.
+     * 
+     * SINTAXIS MODERNA:
+     * - viewModelOf(::NombreViewModel) - Koin inyecta dependencias automáticamente
+     * - Más concisa y type-safe que la sintaxis anterior
      * 
      * Se inyectan en los Owners con:
      * - koinViewModel() en Compose (recomendado)
-     * - remember { get(SplashViewModel::class.java) } (alternativa)
      * 
-     * Koin inyecta dependencias automáticamente con get():
-     * - get() obtiene la dependencia del tipo correspondiente
+     * Koin inyecta dependencias automáticamente:
+     * - Busca en el módulo las dependencias del constructor
      * - Si es un single, siempre inyecta la misma instancia
      */
-    viewModel { 
-        SplashViewModel(
-            callbackManager = get()  // Koin inyecta AppCallbackManager automáticamente
-        ) 
-    }
-
-    viewModel { 
-        LoginViewModel(
-            callbackManager = get()  // Koin inyecta AppCallbackManager
-        ) 
-    }
+    viewModelOf(::SplashViewModel)
+    viewModelOf(::LoginViewModel)
+    viewModelOf(::RegisterViewModel)
 }

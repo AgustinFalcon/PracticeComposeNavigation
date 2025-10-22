@@ -1,6 +1,11 @@
 package com.ifts4.practicenavigationcompose.ui.theme
 
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+
+// ═══════════════════════════════════════════════════════════════════════
+// COLORES BASE
+// ═══════════════════════════════════════════════════════════════════════
 
 val Purple80 = Color(0xFFD0BCFF)
 val PurpleGrey80 = Color(0xFFCCC2DC)
@@ -23,3 +28,33 @@ val DegradeBackground3 = Color(0xFF85F8DC)
 val DegradeBackground4 = Color(0xFF84E8F6)
 
 val DegradeBackground5 = Color(0xFF6EDBFF)
+
+// ═══════════════════════════════════════════════════════════════════════
+// BRUSHES REUTILIZABLES
+// ═══════════════════════════════════════════════════════════════════════
+
+/**
+ * Gradiente horizontal verde para títulos
+ * Uso: style = TextStyle(..., brush = GreenGradientBrush)
+ */
+val TitleGreenGradientBrush = Brush.horizontalGradient(
+    colors = listOf(
+        DarkGreen,
+        LightGreen,
+        DarkGreen
+    )
+)
+
+/**
+ * Gradiente vertical para fondos
+ * Uso: modifier = Modifier.background(BackgroundGradientBrush)
+ */
+val BackgroundScreenGradientBrush = Brush.verticalGradient(
+    colors = listOf(
+        DegradeBackground1,
+        DegradeBackground2,
+        DegradeBackground3,
+        DegradeBackground4,
+        DegradeBackground5,
+    )
+)

@@ -10,7 +10,7 @@ sealed interface LoginUiState {
         val password: String,
         val fingerPrint: Boolean = false,
         val isUserNameError: Boolean = false,
-        val isPasswordError: Boolean = false
+        val isPasswordError: Boolean = false,
     ): LoginUiState
 
     data object Error: LoginUiState

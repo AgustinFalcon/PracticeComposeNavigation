@@ -1,6 +1,7 @@
 package com.ifts4.practicenavigationcompose.ui.theme
 
 import androidx.compose.material3.Typography
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
@@ -83,6 +84,15 @@ val AppSubtitleStyle = TextStyle(
 )
 
 /**
+ * Estilo para subtítulos
+ */
+val AppHeaderSubtitleStyle = TextStyle(
+    fontSize = 32.sp,
+    fontWeight = FontWeight.Bold,
+    color = DarkGreen
+)
+
+/**
  * Estilo para botones
  */
 val AppButtonTextStyle = TextStyle(
@@ -95,7 +105,6 @@ val AppButtonTextStyle = TextStyle(
  * Estilo para links
  */
 val AppLinkStyle = TextStyle(
-    fontSize = 14.sp,
     fontWeight = FontWeight.Bold,
     color = DegradeBackground5  // Color turquesa
 )

@@ -2,7 +2,9 @@ package com.ifts4.practicenavigationcompose.navigation.route
 
 import androidx.navigation.NavGraphBuilder
 import androidx.navigation.compose.composable
+import com.ifts4.practicenavigationcompose.screen.home.HomeScreenOwner
 import com.ifts4.practicenavigationcompose.screen.login.LoginScreenOwner
+import com.ifts4.practicenavigationcompose.screen.registry.RegisterScreenOwner
 import com.ifts4.practicenavigationcompose.screen.splash.SplashScreenOwner
 
 /**
@@ -61,21 +63,19 @@ fun NavGraphBuilder.addAppGraph() {
      */
     
     composable(SPLASH_ROUTE) {
-        // Owner orquesta: obtiene ViewModel y lo pasa a la Screen
         SplashScreenOwner()
     }
 
     composable(LOGIN_ROUTE) {
-        // Owner orquesta: obtiene ViewModel y lo pasa a la Screen
         LoginScreenOwner()
     }
 
     composable(REGISTER_ROUTE) {
-        //RegisterOwner()  // Aquí iría el Owner del Register
+        RegisterScreenOwner()
     }
 
     composable(HOME_ROUTE) {
-        //HomeOwner()    // Aquí iría el Owner del Home
+        HomeScreenOwner()
     }
 }
 
