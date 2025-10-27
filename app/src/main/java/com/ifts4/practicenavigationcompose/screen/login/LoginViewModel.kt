@@ -47,7 +47,6 @@ class LoginViewModel(
     val onUiAction: (LoginUiAction) -> Unit = { action ->
         when(action) {
             is LoginUiAction.BtnLoginClick -> {
-                // ✅ Lee los datos del estado actual
                 val currentState = _uiState.value
                 if (currentState is LoginUiState.Content) {
                     validateDataLogin(currentState.userName, currentState.password)
@@ -104,13 +103,11 @@ class LoginViewModel(
     private fun validateDataLogin(name: String, password: String) {
         val myName = "agustin"
         val myPass = "1234"
-        
-        // ✅ Validar campos vacíos
+
         val isUserNameEmpty = name.isBlank()
         val isPasswordEmpty = password.isBlank()
         
         if (isUserNameEmpty || isPasswordEmpty) {
-            // Marcar los campos vacíos con error
             val currentState = _uiState.value
             if (currentState is LoginUiState.Content) {
                 _uiState.value = currentState.copy(
@@ -120,10 +117,8 @@ class LoginViewModel(
             }
             return
         }
-        
-        // ✅ Validar credenciales - usar OR (||) no AND (&&)
+
         if (name != myName || password != myPass) {
-            // Credenciales incorrectas - marcar ambos campos con error
             val currentState = _uiState.value
             if (currentState is LoginUiState.Content) {
                 _uiState.value = currentState.copy(
@@ -132,10 +127,8 @@ class LoginViewModel(
                 )
             }
         } else {
-            // ✅ Login exitoso
             _uiState.value = LoginUiState.Success
-            // Aquí podrías navegar a la siguiente pantalla
-            // callbackManager.notifyAction(AppCallbackAction.NAVIGATE_TO_HOME)
+            callbackManager.notifyAction(AppCallbackAction.NAVIGATE_TO_HOME)
         }
     }
     
