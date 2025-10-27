@@ -1,6 +1,7 @@
 package com.ifts4.practicenavigationcompose.component
 
 import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
@@ -28,14 +29,18 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.drawscope.Stroke
-import androidx.compose.ui.graphics.drawscope.Stroke as DrawScopeStroke
 import androidx.compose.ui.graphics.StrokeJoin
+import androidx.compose.ui.graphics.drawscope.clipRect
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.ifts4.practicenavigationcompose.R
 import com.ifts4.practicenavigationcompose.ui.theme.DarkGreen
 import com.ifts4.practicenavigationcompose.ui.theme.DegradeBackground5
 import com.ifts4.practicenavigationcompose.ui.theme.LightGreen
@@ -86,6 +91,9 @@ fun HeaderDateComponent(modifier: Modifier = Modifier, disabledLastOne: Boolean)
             )
         }
 
+        // Ícono del calendario del día actual
+        CalendarDayIcon(day = 22, modifier = Modifier.size(52.dp))
+        
         Spacer(modifier = Modifier.weight(1f)) // Empuja el siguiente elemento al final
 
         Box(
@@ -163,11 +171,10 @@ data class ArrowVisualStateColor(
 }
 
 /**
- * Icono de calendario estilo Material con día del mes
- * Replica exactamente el diseño de los iconos de calendario estándar
- * 
- * @param day Día del mes (1-31)
- * @param modifier Modificador para personalizar tamaño y comportamiento
+ * Icono de calendario - VERSIÓN LIMPIA Y SIMPLE
+ * Header: Imagen ic_header_calendar_red
+ * Cuerpo: Canvas blanco con esquinas redondeadas
+ * Número: Text con efecto 3D
  */
 @Composable
 fun CalendarDayIcon(
@@ -178,153 +185,115 @@ fun CalendarDayIcon(
         modifier = modifier.size(72.dp),
         contentAlignment = Alignment.Center
     ) {
-        Canvas(modifier = Modifier.size(72.dp)) {
+        // HEADER: Imagen con anillos (38% superior)
+        Image(
+            painter = painterResource(id = R.drawable.ic_header_calendar_red),
+            contentDescription = null,
+            modifier = Modifier
+                .fillMaxWidth()
+                .fillMaxHeight(0.38f)
+                .align(Alignment.TopCenter),
+            contentScale = ContentScale.FillBounds
+        )
+
+        // CUERPO BLANCO: Recto arriba, redondeado abajo
+        Canvas(modifier = Modifier.fillMaxSize()) {
             val width = size.width
             val height = size.height
-            val cornerRadius = width * 0.20f
-            
-            // Los anillos sobresalen arriba
-            val ringOverhang = height * 0.06f
-            val calendarTop = ringOverhang
-            val calendarHeight = height - ringOverhang
-            
-            // === ANILLOS (un poquito más grandes, con hueco blanco) ===
-            val ringWidth = width * 0.14f  // Un poquito más grandes
-            val ringHeight = ringOverhang + calendarHeight * 0.22f
-            val ringRadius = ringWidth / 2f
-            
-            listOf(width * 0.25f, width * 0.50f, width * 0.75f).forEach { centerX ->
-                // Borde blanco/gris claro
-                drawRoundRect(
-                    color = Color(0xFFD8D8D8),
-                    topLeft = Offset(centerX - ringWidth / 2f - 3f, 0f),
-                    size = Size(ringWidth + 6f, ringHeight + 2.5f),
-                    cornerRadius = CornerRadius(ringRadius + 3f, ringRadius + 3f)
-                )
-                
-                // Anillo negro
-                drawRoundRect(
-                    color = Color.Black,
-                    topLeft = Offset(centerX - ringWidth / 2f, 0f),
-                    size = Size(ringWidth, ringHeight),
-                    cornerRadius = CornerRadius(ringRadius, ringRadius)
-                )
-                
-                // Hueco interior blanco (restaurado)
-                drawRoundRect(
-                    color = Color(0xFFE0E0E0),
-                    topLeft = Offset(centerX - ringWidth * 0.28f, ringWidth * 0.2f),
-                    size = Size(ringWidth * 0.56f, ringHeight - ringWidth * 0.38f),
-                    cornerRadius = CornerRadius(ringRadius * 0.56f, ringRadius * 0.56f)
-                )
-                
-                // Borde negro alrededor del anillo
-                drawRoundRect(
-                    color = Color.Black,
-                    topLeft = Offset(centerX - ringWidth / 2f, 0f),
-                    size = Size(ringWidth, ringHeight),
-                    cornerRadius = CornerRadius(ringRadius, ringRadius),
-                    style = Stroke(width = 1.5f)
+            val radius = width * 0.22f
+            val bodyTop = height * 0.38f
+            val border = width * 0.035f
+
+            // ===== CUERPO BLANCO =====
+            drawRect(
+                color = Color(0xFFF5F5F5),
+                topLeft = Offset(0f, bodyTop),
+                size = Size(width, height - bodyTop - radius)
+            )
+            drawRoundRect(
+                color = Color(0xFFF5F5F5),
+                topLeft = Offset(0f, height - radius * 2f),
+                size = Size(width, radius * 2f),
+                cornerRadius = CornerRadius(radius, radius)
+            )
+
+            // ===== CONTORNO EN DOS COLORES =====
+            val outlinePath = Path().apply {
+                // Forma del borde del cuerpo
+                moveTo(0f, bodyTop)
+                lineTo(width, bodyTop)
+                lineTo(width, height - radius)
+                quadraticBezierTo(width, height, width - radius, height)
+                lineTo(radius, height)
+                quadraticBezierTo(0f, height, 0f, height - radius)
+                close()
+            }
+
+            // Mitad superior blanca
+            clipRect(
+                left = 0f,
+                top = bodyTop,
+                right = width,
+                bottom = (height + bodyTop) / 2f
+            ) {
+                drawPath(
+                    path = outlinePath,
+                    color = Color.White,
+                    style = Stroke(width = border)
                 )
             }
-            
-            // === SIN SOMBREADO INFERIOR ===
-            // Removido completamente
-            
-            // === CUERPO GRIS CLARO ===
-            drawRoundRect(
-                color = Color(0xFFEDEDED),
-                topLeft = Offset(0f, calendarTop),
-                size = Size(width, height - calendarTop),  // Hasta el final
-                cornerRadius = CornerRadius(cornerRadius, cornerRadius)
-            )
-            
-            // === HEADER ROJO con borde negro ===
-            val headerHeight = calendarHeight * 0.29f
-            val whiteAreaHeight = calendarHeight - headerHeight  // Dinámico
-            
-            drawRoundRect(
-                color = Color(0xFFFF0000),
-                topLeft = Offset(0f, calendarTop),
-                size = Size(width, headerHeight),
-                cornerRadius = CornerRadius(cornerRadius, cornerRadius)
-            )
-            
-            // Borde negro del header rojo (solo arriba y lados)
-            drawRoundRect(
-                color = Color.Black,
-                topLeft = Offset(0f, calendarTop),
-                size = Size(width, headerHeight),
-                cornerRadius = CornerRadius(cornerRadius, cornerRadius),
-                style = Stroke(width = 2f)
-            )
-            
-            // Línea negra GRUESA de separación
-            drawRect(
-                color = Color.Black,
-                topLeft = Offset(0f, calendarTop + headerHeight - 1f),
-                size = Size(width, 3f)
-            )
-            
-            // === BORDE NEGRO GRUESO ALREDEDOR DE TODO ===
-            drawRoundRect(
-                color = Color.Black,
-                topLeft = Offset(0f, calendarTop),
-                size = Size(width, height - calendarTop),
-                cornerRadius = CornerRadius(cornerRadius, cornerRadius),
-                style = Stroke(width = 3.5f)
-            )
+
+            // Mitad inferior negra
+            clipRect(
+                left = 0f,
+                top = (height + bodyTop) / 2f,
+                right = width,
+                bottom = height
+            ) {
+                drawPath(
+                    path = outlinePath,
+                    color = Color.Black,
+                    style = Stroke(width = border)
+                )
+            }
         }
-        
-        // === BOX DE LA PARTE BLANCA (dinámico) ===
-        // Calcula altura dinámicamente: 
-        // ringOverhang = 6%, headerHeight = 29% del resto
-        // whiteArea = 100% - 6% - (29% de 94%) = ~71% del total
+
+
+        // NÚMERO: Centrado en el área blanca (62% inferior)
         Box(
             modifier = Modifier
                 .fillMaxWidth()
-                .fillMaxHeight(0.71f)  // Dinámico: ocupa el 71% inferior
+                .fillMaxHeight(0.62f)
                 .align(Alignment.BottomCenter),
             contentAlignment = Alignment.Center
         ) {
-            // Sombra sutil
+            // Borde negro
             Text(
                 text = day.toString(),
-                fontSize = 36.sp,
-                fontWeight = FontWeight.Black,
-                color = Color.Black.copy(alpha = 0.12f),
-                textAlign = TextAlign.Center,
-                modifier = Modifier.padding(start = 2.dp, top = 2.dp)
-            )
-            
-            // Stroke negro
-            Text(
-                text = day.toString(),
-                fontSize = 36.sp,
-                fontWeight = FontWeight.Black,
+                fontSize = 40.sp,
+                fontWeight = FontWeight.ExtraBold,
                 color = Color.Black,
                 textAlign = TextAlign.Center,
                 style = androidx.compose.ui.text.TextStyle(
-                    drawStyle = DrawScopeStroke(
-                        width = 5f,
-                        miter = 1f,
+                    drawStyle = androidx.compose.ui.graphics.drawscope.Stroke(
+                        width = 6.5f,
                         join = StrokeJoin.Round
                     )
                 )
             )
-            
-            // Relleno con degradado vertical (oscuro arriba, claro abajo)
+
+            // Relleno con gradiente
             Text(
                 text = day.toString(),
-                fontSize = 36.sp,
-                fontWeight = FontWeight.Black,
+                fontSize = 40.sp,
+                fontWeight = FontWeight.ExtraBold,
                 textAlign = TextAlign.Center,
                 style = androidx.compose.ui.text.TextStyle(
                     brush = Brush.verticalGradient(
                         colors = listOf(
-                            Color(0xFF484848),  // Gris oscuro arriba
-                            Color(0xFF5C5C5C),  // Gris medio
-                            Color(0xFF6E6E6E)   // Gris claro abajo
+                            Color(0xFF6A6A6A),
+                            Color(0xFF4A4A4A),
+                            Color(0xFF3A3A3A)
                         )
                     )
                 )
