@@ -202,60 +202,67 @@ fun CalendarDayIcon(
             val height = size.height
             val radius = width * 0.22f
             val bodyTop = height * 0.38f
-            val border = width * 0.035f
-
-            // ===== CUERPO BLANCO =====
+            val border = width * 0.04f
+            
+            // ===== RELLENO BLANCO =====
+            // Parte superior recta
             drawRect(
                 color = Color(0xFFF5F5F5),
                 topLeft = Offset(0f, bodyTop),
                 size = Size(width, height - bodyTop - radius)
             )
+            // Parte inferior redondeada
             drawRoundRect(
                 color = Color(0xFFF5F5F5),
                 topLeft = Offset(0f, height - radius * 2f),
                 size = Size(width, radius * 2f),
                 cornerRadius = CornerRadius(radius, radius)
             )
-
-            // ===== CONTORNO EN DOS COLORES =====
-            val outlinePath = Path().apply {
-                // Forma del borde del cuerpo
-                moveTo(0f, bodyTop)
-                lineTo(width, bodyTop)
-                lineTo(width, height - radius)
-                quadraticBezierTo(width, height, width - radius, height)
-                lineTo(radius, height)
-                quadraticBezierTo(0f, height, 0f, height - radius)
-                close()
-            }
-
-            // Mitad superior blanca
-            clipRect(
-                left = 0f,
-                top = bodyTop,
-                right = width,
-                bottom = (height + bodyTop) / 2f
-            ) {
-                drawPath(
-                    path = outlinePath,
-                    color = Color.White,
-                    style = Stroke(width = border)
+            
+            // ===== BORDES LATERALES RECTOS (sin borde superior) =====
+            val roundedStartY = height - radius * 2f
+            
+            // Borde izquierdo recto
+            drawRect(
+                color = Color.Black,
+                topLeft = Offset(0f, bodyTop),
+                size = Size(border, roundedStartY - bodyTop)
+            )
+            
+            // Borde derecho recto
+            drawRect(
+                color = Color.Black,
+                topLeft = Offset(width - border, bodyTop),
+                size = Size(border, roundedStartY - bodyTop)
+            )
+            
+            // ===== PARTE INFERIOR REDONDEADA CON PATH (solo abajo y esquinas) =====
+            val bottomPath = Path().apply {
+                // Empezamos desde donde termina el borde izquierdo recto
+                moveTo(border / 2f, roundedStartY)
+                // Bajamos por el lado izquierdo hasta donde empieza la curva
+                lineTo(border / 2f, height - radius)
+                // Curva inferior izquierda
+                quadraticTo(
+                    border / 2f, height - border / 2f,
+                    radius, height - border / 2f
                 )
-            }
-
-            // Mitad inferior negra
-            clipRect(
-                left = 0f,
-                top = (height + bodyTop) / 2f,
-                right = width,
-                bottom = height
-            ) {
-                drawPath(
-                    path = outlinePath,
-                    color = Color.Black,
-                    style = Stroke(width = border)
+                // Línea inferior recta
+                lineTo(width - radius, height - border / 2f)
+                // Curva inferior derecha
+                quadraticTo(
+                    width - border / 2f, height - border / 2f,
+                    width - border / 2f, height - radius
                 )
+                // Subimos por el lado derecho
+                lineTo(width - border / 2f, roundedStartY)
             }
+            
+            drawPath(
+                path = bottomPath,
+                color = Color.Black,
+                style = Stroke(width = border, join = StrokeJoin.Round)
+            )
         }
 
 
