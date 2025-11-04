@@ -16,8 +16,8 @@ import androidx.navigation.compose.rememberNavController
 import com.ifts4.practicenavigationcompose.navigation.core.client.AppCallbackAction
 import com.ifts4.practicenavigationcompose.navigation.core.client.AppCallbackManager
 import com.ifts4.practicenavigationcompose.navigation.route.AppNavigation
-import com.ifts4.practicenavigationcompose.navigation.route.HOME_ROUTE
 import com.ifts4.practicenavigationcompose.navigation.route.LOGIN_ROUTE
+import com.ifts4.practicenavigationcompose.navigation.route.MAIN_ROUTE
 import com.ifts4.practicenavigationcompose.navigation.route.REGISTER_ROUTE
 import com.ifts4.practicenavigationcompose.navigation.route.SPLASH_ROUTE
 import com.ifts4.practicenavigationcompose.ui.theme.PracticeNavigationComposeTheme
@@ -114,16 +114,16 @@ class MainActivity :
      */
 
     /**
-     * Callback: Navegar a Home
+     * Callback: Navegar a Main (pantalla principal con tabs)
      * 
      * popUpTo(0) { inclusive = true }:
      * - Limpia TODO el backstack hasta el inicio (0)
      * - inclusive = true significa que también elimina el destino 0
-     * - Resultado: Home es la única pantalla en el stack (no puedes volver atrás)
+     * - Resultado: Main es la única pantalla en el stack (no puedes volver atrás)
      * - Uso típico: Después de login exitoso
      */
     override fun onNavigateToHome() {
-        navController.navigate(HOME_ROUTE) {
+        navController.navigate(MAIN_ROUTE) {
             popUpTo(0) { inclusive = true }
         }
     }

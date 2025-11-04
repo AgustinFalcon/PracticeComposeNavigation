@@ -19,6 +19,8 @@ val DarkGreen = Color(0xFF003C3C)
 
 val LightGreen = Color(0xFF1EC691)
 
+val GreenSelected = Color(0xFF00D26B)
+
 val DegradeBackground1 = Color(0xFFB7FFD6)
 
 val DegradeBackground2 = Color(0xFFA3F6E8)

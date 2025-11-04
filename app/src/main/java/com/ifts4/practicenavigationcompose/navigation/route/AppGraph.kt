@@ -4,19 +4,22 @@ import androidx.navigation.NavGraphBuilder
 import androidx.navigation.compose.composable
 import com.ifts4.practicenavigationcompose.screen.home.HomeScreenOwner
 import com.ifts4.practicenavigationcompose.screen.login.LoginScreenOwner
+import com.ifts4.practicenavigationcompose.screen.main.MainScaffoldScreen
 import com.ifts4.practicenavigationcompose.screen.registry.RegisterScreenOwner
 import com.ifts4.practicenavigationcompose.screen.splash.SplashScreenOwner
 
 /**
- * ===== DEFINICIÓN DE RUTAS =====
+ * ===== DEFINICIÓN DE RUTAS DE NIVEL APP =====
  * 
- * Rutas como constantes para evitar errores de tipeo y facilitar refactoring.
- * Si necesitas cambiar una ruta, solo la cambias aquí.
+ * Rutas principales de la aplicación (nivel superior).
+ * Estas rutas controlan la navegación entre Splash, Login, Register y la pantalla principal.
+ * 
+ * NOTA: Estas son diferentes a las rutas de TABS (ver MainTabGraph.kt)
  */
 const val SPLASH_ROUTE = "splash"       // Pantalla inicial de carga
 const val LOGIN_ROUTE = "login"         // Pantalla de inicio de sesión
 const val REGISTER_ROUTE = "register"   // Pantalla de registro
-const val HOME_ROUTE = "home"           // Pantalla principal
+const val MAIN_ROUTE = "main"           // Pantalla principal (MainScaffoldScreen con tabs)
 
 /**
  * ===== EXTENSION FUNCTION EN NAVGRAPHBUILDER =====
@@ -74,8 +77,13 @@ fun NavGraphBuilder.addAppGraph() {
         RegisterScreenOwner()
     }
 
-    composable(HOME_ROUTE) {
-        HomeScreenOwner()
+    composable(MAIN_ROUTE) {
+        // ✅ MainScaffoldScreen contiene:
+        // - Header (siempre visible)
+        // - Bottom Navigation (siempre visible)
+        // - NavHost interno (cambia según tab)
+        // - Modal (siempre disponible sobre cualquier pantalla)
+        MainScaffoldScreen()
     }
 }
 

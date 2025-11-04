@@ -2,7 +2,9 @@ package com.ifts4.practicenavigationcompose.di
 
 import com.ifts4.practicenavigationcompose.navigation.core.client.AppCallbackManager
 import com.ifts4.practicenavigationcompose.navigation.route.AppCallbackManagerImpl
+import com.ifts4.practicenavigationcompose.screen.home.HomeViewModel
 import com.ifts4.practicenavigationcompose.screen.login.LoginViewModel
+import com.ifts4.practicenavigationcompose.screen.main.MainScaffoldViewModel
 import com.ifts4.practicenavigationcompose.screen.registry.RegisterViewModel
 import com.ifts4.practicenavigationcompose.screen.splash.SplashViewModel
 import org.koin.core.module.dsl.viewModelOf
@@ -55,7 +57,9 @@ val appModule = module {
      * - Busca en el módulo las dependencias del constructor
      * - Si es un single, siempre inyecta la misma instancia
      */
-    viewModelOf(::SplashViewModel)
-    viewModelOf(::LoginViewModel)
-    viewModelOf(::RegisterViewModel)
+    viewModelOf(constructor = ::SplashViewModel)
+    viewModelOf(constructor = ::LoginViewModel)
+    viewModelOf(constructor = ::RegisterViewModel)
+    viewModelOf(constructor = ::MainScaffoldViewModel)  // ✅ ViewModel del Scaffold principal
+    viewModelOf(constructor = ::HomeViewModel)
 }
