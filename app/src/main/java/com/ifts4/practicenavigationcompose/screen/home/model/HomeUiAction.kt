@@ -1,7 +1,9 @@
 package com.ifts4.practicenavigationcompose.screen.home.model
 
+import androidx.compose.runtime.Stable
 import com.ifts4.practicenavigationcompose.component.BottomMenuOption
 
+@Stable
 sealed interface HomeUiAction {
 
     /**
@@ -34,6 +36,11 @@ sealed interface HomeUiAction {
      */
     data object OnCalendarClick : HomeUiAction
 }
+
+
+
+
+
 
 
 

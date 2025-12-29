@@ -35,6 +35,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.ifts4.practicenavigationcompose.ui.theme.GreenSelected
@@ -53,6 +54,13 @@ enum class BottomMenuOption {
     SETTINGS,
     MODAL_OPTIONS
 }
+
+
+data class BottomNavigationParams(
+    val items: List<BottomNavItemModel>,
+    val selectedOption: BottomMenuOption = BottomMenuOption.HOME,
+    val isMenuOpen: Boolean = false,
+)
 
 /**
  * PASO 2: Componente principal con UN SOLO callback
@@ -73,17 +81,15 @@ enum class BottomMenuOption {
 @Composable
 fun BottomNavigationComponent(
     modifier: Modifier = Modifier,
-    items: List<BottomNavItemModel>,
-    selectedOption: BottomMenuOption = BottomMenuOption.HOME,
-    isMenuOpen: Boolean = false,
-    centralButtonSize: Dp = 56.dp,  // 🔧 Tamaño del FAB parametrizado
-    centralButtonPadding: Dp = 20.dp,  // 🔧 Padding adicional
+    params: BottomNavigationParams,
+    centralButtonSize: Dp = 56.dp,
+    centralButtonPadding: Dp = 16.dp,
     onItemClick: (BottomMenuOption) -> Unit = {},
-    onCentralButtonClick: () -> Unit = {}
+    onCentralButtonClick: () -> Unit = {},
 ) {
     // Animacion: Rotación de 0° a 45° (+ se convierte en X)
     val rotationAngle by animateFloatAsState(
-        targetValue = if (isMenuOpen) 45f else 0f,
+        targetValue = if (params.isMenuOpen) 45f else 0f,
         animationSpec = tween(durationMillis = 300),
         label = "rotation_animation",
     )
@@ -92,9 +98,9 @@ fun BottomNavigationComponent(
     val centralButtonSpace = centralButtonSize + (centralButtonPadding * 2)
     
     // 📊 Dividir items: mitad izquierda y mitad derecha
-    val middlePoint = items.size / 2
-    val leftItems = items.take(middlePoint)
-    val rightItems = items.drop(middlePoint)
+    val middlePoint = params.items.size / 2
+    val leftItems = params.items.take(middlePoint)
+    val rightItems = params.items.drop(middlePoint)
 
 
     Box(
@@ -122,10 +128,10 @@ fun BottomNavigationComponent(
                     horizontalArrangement = Arrangement.SpaceBetween,  // ✅ Más limpio y simple
                     verticalAlignment = Alignment.CenterVertically
                 ) {
-                    leftItems.forEach { item ->  // ✅ Sin forEachIndexed ni Spacers
+                    leftItems.forEach { item ->
                         BottomNavigationItem(
                             item = item,
-                            isSelected = selectedOption == item.option,
+                            isSelected = params.selectedOption == item.option,
                             onItemClick = {
                                 onItemClick(item.option)
                             }
@@ -133,19 +139,17 @@ fun BottomNavigationComponent(
                     }
                 }
 
-                // 📍 ESPACIO CENTRAL - Tamaño fijo para el botón flotante
                 Spacer(modifier = Modifier.width(centralButtonSpace))
 
-                // 📦 GRUPO DERECHO - Ocupa la otra mitad del espacio disponible
                 Row(
                     modifier = Modifier.weight(1f),
-                    horizontalArrangement = Arrangement.SpaceBetween,  // ✅ Más limpio y simple
+                    horizontalArrangement = Arrangement.SpaceBetween,
                     verticalAlignment = Alignment.CenterVertically
                 ) {
-                    rightItems.forEach { item ->  // ✅ Sin forEachIndexed ni Spacers
+                    rightItems.forEach { item ->
                         BottomNavigationItem(
                             item = item,
-                            isSelected = selectedOption == item.option,
+                            isSelected = params.selectedOption == item.option,
                             onItemClick = {
                                 onItemClick(item.option)
                             }
@@ -155,13 +159,12 @@ fun BottomNavigationComponent(
             }
         }
 
-        // Add Task - Botón flotante central
         FloatingActionButton(
             modifier = Modifier
                 .align(Alignment.TopCenter)
-                .offset(y = (-20).dp)
-                .size(centralButtonSize),  // ✅ Tamaño dinámico
-            containerColor = if (isMenuOpen) Color.Black else GreenSelected,
+                .offset(y = (-25).dp)
+                .size(centralButtonSize),
+            containerColor = if (params.isMenuOpen) Color.Black else GreenSelected,
             contentColor = Color.White,
             shape = RoundedCornerShape(50),
             onClick = {
@@ -184,8 +187,8 @@ fun BottomNavigationItem(
     item: BottomNavItemModel,
     isSelected: Boolean,
     onItemClick: () -> Unit,
-    iconSize: androidx.compose.ui.unit.Dp = 24.dp,  // 🔧 Tamaño del icono parametrizado
-    textSize: androidx.compose.ui.unit.TextUnit = 12.sp,  // 🔧 Tamaño del texto parametrizado
+    iconSize: Dp = 24.dp,  // 🔧 Tamaño del icono parametrizado
+    textSize: TextUnit = 12.sp,  // 🔧 Tamaño del texto parametrizado
     indicatorHeightFraction: Float = 0.12f  // 🔧 Altura del indicador como fracción
 ) {
     // 🎨 Color según el estado
@@ -254,9 +257,11 @@ fun BottomNavigationComponentPreview() {
     )
 
     BottomNavigationComponent(
-        items = sampleItems,
-        selectedOption = BottomMenuOption.HOME,  // ✅ Estado inicial
-        isMenuOpen = false,  // ✅ Modal cerrado al inicio
+        params = BottomNavigationParams(
+            items = sampleItems,
+            selectedOption = BottomMenuOption.HOME,  // ✅ Estado inicial
+            isMenuOpen = false,  // ✅ Modal cerrado al inicio
+        ),
         onItemClick = { option ->
             println("Se clickeó: $option")
         },

@@ -11,6 +11,7 @@ import androidx.navigation.NavGraphBuilder
 import androidx.navigation.compose.composable
 import androidx.navigation.navigation
 import com.ifts4.practicenavigationcompose.screen.home.HomeScreenOwner
+import com.ifts4.practicenavigationcompose.screen.workouts.WorkoutHomeScreenOwner
 
 /**
  * ===== DEFINICIÓN DE RUTAS PARA TABS =====
@@ -102,7 +103,7 @@ fun NavGraphBuilder.addMainTabGraph() {
     ) {
         composable(EXERCISES_ROUTE) {
             // TODO: Crear ExercisesScreenOwner
-            ExercisesPlaceholder()
+            WorkoutHomeScreenOwner()
         }
         
         // TODO: Agregar rutas de ejercicios

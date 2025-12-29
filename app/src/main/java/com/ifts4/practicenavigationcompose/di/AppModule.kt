@@ -7,6 +7,7 @@ import com.ifts4.practicenavigationcompose.screen.login.LoginViewModel
 import com.ifts4.practicenavigationcompose.screen.main.MainScaffoldViewModel
 import com.ifts4.practicenavigationcompose.screen.registry.RegisterViewModel
 import com.ifts4.practicenavigationcompose.screen.splash.SplashViewModel
+import com.ifts4.practicenavigationcompose.screen.workouts.WorkoutHomeViewModel
 import org.koin.core.module.dsl.viewModelOf
 import org.koin.dsl.module
 
@@ -62,4 +63,5 @@ val appModule = module {
     viewModelOf(constructor = ::RegisterViewModel)
     viewModelOf(constructor = ::MainScaffoldViewModel)  // ✅ ViewModel del Scaffold principal
     viewModelOf(constructor = ::HomeViewModel)
+    viewModelOf(constructor = ::WorkoutHomeViewModel)
 }

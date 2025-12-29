@@ -1,7 +1,9 @@
 package com.ifts4.practicenavigationcompose.screen.registry.model
 
+import androidx.compose.runtime.Stable
 
 
+@Stable
 sealed interface RegisterUiAction {
 
     data class OnUserNameChange(val newName: String): RegisterUiAction

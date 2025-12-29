@@ -1,5 +1,6 @@
 package com.ifts4.practicenavigationcompose.screen.home.model
 
+import androidx.compose.runtime.Stable
 import com.ifts4.practicenavigationcompose.component.BottomMenuOption
 import com.ifts4.practicenavigationcompose.component.BottomNavItemModel
 
@@ -11,6 +12,7 @@ import com.ifts4.practicenavigationcompose.component.BottomNavItemModel
  * - Content: Datos listos para mostrar
  * - Error: Algo salió mal
  */
+@Stable
 sealed interface HomeUiState {
     
     data object Loading : HomeUiState

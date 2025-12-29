@@ -1,5 +1,8 @@
 package com.ifts4.practicenavigationcompose.component
 
+import androidx.compose.animation.core.EaseOutCubic
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -24,9 +27,12 @@ import androidx.compose.material.icons.filled.RunCircle
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.scale
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.font.FontWeight
@@ -34,133 +40,116 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 
 
-/**
- * Modal para agregar tareas/registros
- * Muestra un grid 2x3 de opciones circulares
- *
- * ✅ DISEÑO CENTRADO (como en Lifesum)
- * - Aparece SOBRE la pantalla actual (no desde abajo)
- * - Fondo semi-transparente
- * - Se cierra al tocar fuera
- * - Modal centrado en la pantalla
- */
 @Composable
 fun AddTaskModalComponent(
     modifier: Modifier = Modifier,
     isVisible: Boolean,
     onDismiss: () -> Unit
 ) {
-    if (isVisible) {
-        // Fondo semi-transparente que cubre toda la pantalla
+    // Anima la escala (0→1 al abrir, 1→0 al cerrar)
+    val scale by animateFloatAsState(
+        targetValue = if (isVisible) 1f else 0f,
+        animationSpec = tween(durationMillis = 300, easing = EaseOutCubic),
+        label = "modal_scale"
+    )
+
+    // Anima la transparencia
+    val alpha by animateFloatAsState(
+        targetValue = if (isVisible) 1f else 0f,
+        animationSpec = tween(durationMillis = 300),
+        label = "modal_alpha"
+    )
+
+    // Mostrar mientras se anima (permite ver cierre completo)
+    if (isVisible || scale > 0) {
         Box(
             modifier = Modifier
                 .fillMaxSize()
-                .background(Color.Black.copy(alpha = 0.7f))  // Fondo oscuro semi-transparente
-                .clickable(onClick = onDismiss),  // Cerrar al tocar fuera
-            contentAlignment = Alignment.Center  // Centrar el contenido
+                .background(Color.Black.copy(alpha = 0.7f * alpha))
+                .clickable(onClick = onDismiss),
+            contentAlignment = Alignment.Center
         ) {
-            // Contenedor del modal con el MISMO COLOR que el fondo
             Column(
                 modifier = Modifier
-                    .fillMaxWidth(0.9f)  // 90% del ancho de la pantalla
-                    .padding(bottom = 100.dp)  // ✅ MÁS padding para no pisar el FloatingActionButton
-                    .clip(RoundedCornerShape(24.dp))  // Esquinas redondeadas
-                    .background(Color.Black.copy(alpha = 0.7f))  // ✅ MISMO COLOR que el fondo exterior
-                    .clickable(onClick = {}),  // Evitar que el clic en el contenido cierre el modal
+                    .fillMaxWidth(0.9f)
+                    .padding(bottom = 60.dp)
+                    .scale(scale)
+                    .alpha(alpha)
+                    .clickable(onClick = {})
+                    .padding(20.dp)
             ) {
-                // Contenido del modal con padding
-                Column(
+                // Header
+                Box(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .padding(20.dp)
+                        .clip(RoundedCornerShape(16.dp))
+                        .background(Color.Black)
+                        .padding(vertical = 12.dp, horizontal = 16.dp)
                 ) {
-                    // ========== HEADER EN CARD NEGRA ==========
-                    // ✅ CARD NEGRA más oscura que el fondo gris
-                    Box(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .clip(RoundedCornerShape(16.dp))
-                            .background(Color.Black)  // ✅ NEGRO puro para contraste
-                            .padding(vertical = 12.dp, horizontal = 16.dp)
-                    ) {
-                        Text(
-                            text = "Hoy, 31 de octubre de 2025",
-                            fontSize = 18.sp,
-                            fontWeight = FontWeight.Bold,
-                            color = Color.White
-                        )
-                    }
-
-                    Spacer(modifier = Modifier.height(20.dp))
-
-                    // ========== GRID 2x3 ==========
-                    // PRIMERA FILA (3 items)
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.SpaceEvenly  // ← Distribuye uniformemente
-                    ) {
-                        CircularOption(
-                            label = "Rutina",
-                            icon = Icons.Default.DirectionsRun,
-                            color = Color(0xFF4CAF50)  // Verde
-                        )
-                        CircularOption(
-                            label = "Alimentación",
-                            icon = Icons.Default.Fastfood,
-                            color = Color(0xFF2196F3)  // Azul
-                        )
-                        CircularOption(
-                            label = "Peso",
-                            icon = Icons.Default.MonitorWeight,
-                            color = Color(0xFFF44336)  // Rojo
-                        )
-                    }
-
-                    Spacer(modifier = Modifier.height(12.dp))  // ✅ Menos espacio entre filas
-
-                    // SEGUNDA FILA (3 items)
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.SpaceEvenly
-                    ) {
-                        CircularOption(
-                            label = "Suplementos",
-                            icon = Icons.Default.Cookie,
-                            color = Color(0xFFFFEB3B)  // Amarillo
-                        )
-                        CircularOption(
-                            label = "Actividad",
-                            icon = Icons.Default.RunCircle,
-                            color = Color(0xFFE91E63)  // Rosa/Magenta
-                        )
-                        CircularOption(
-                            label = "Otros",
-                            icon = Icons.Default.DirectionsRun,
-                            color = Color(0xFF9C27B0)  // Morado
-                        )
-                    }
-
-                    Spacer(modifier = Modifier.height(20.dp))  // ✅ Menos espacio antes de la lista
-
-                    // ========== LISTA DE ACCIONES RÁPIDAS ==========
-                    QuickActionsList()
+                    Text(
+                        text = "Hoy, 31 de octubre de 2025",
+                        fontSize = 18.sp,
+                        fontWeight = FontWeight.Bold,
+                        color = Color.White
+                    )
                 }
+
+                Spacer(modifier = Modifier.height(20.dp))
+
+                // Grid 2x3 - Primera fila
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.SpaceEvenly
+                ) {
+                    CircularOption(
+                        label = "Rutina",
+                        icon = Icons.Default.DirectionsRun,
+                        color = Color(0xFF4CAF50)
+                    )
+                    CircularOption(
+                        label = "Alimentación",
+                        icon = Icons.Default.Fastfood,
+                        color = Color(0xFF2196F3)
+                    )
+                    CircularOption(
+                        label = "Peso",
+                        icon = Icons.Default.MonitorWeight,
+                        color = Color(0xFFF44336)
+                    )
+                }
+
+                Spacer(modifier = Modifier.height(12.dp))
+
+                // Grid 2x3 - Segunda fila
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.SpaceEvenly
+                ) {
+                    CircularOption(
+                        label = "Suplementos",
+                        icon = Icons.Default.Cookie,
+                        color = Color(0xFFFFEB3B)
+                    )
+                    CircularOption(
+                        label = "Actividad",
+                        icon = Icons.Default.RunCircle,
+                        color = Color(0xFFE91E63)
+                    )
+                    CircularOption(
+                        label = "Otros",
+                        icon = Icons.Default.DirectionsRun,
+                        color = Color(0xFF9C27B0)
+                    )
+                }
+
+                Spacer(modifier = Modifier.height(20.dp))
+
+                QuickActionsList()
             }
         }
     }
 }
 
-/**
- * Item circular individual: Círculo de color + icono + texto debajo
- *
- * ESTRUCTURA:
- * Column {           ← Apila verticalmente
- *     Box {          ← Círculo
- *         Icon       ← Icono centrado
- *     }
- *     Text           ← Texto abajo
- * }
- */
 @Composable
 private fun CircularOption(
     label: String,
@@ -169,91 +158,67 @@ private fun CircularOption(
     modifier: Modifier = Modifier
 ) {
     Column(
-        horizontalAlignment = Alignment.CenterHorizontally,  // ← Centra todo horizontalmente
+        horizontalAlignment = Alignment.CenterHorizontally,
         modifier = modifier
     ) {
-        // Círculo de color con icono
         Box(
             modifier = Modifier
-                .size(60.dp)              // ✅ MÁS CHICO (antes 72.dp)
-                .clip(CircleShape)        // ← ESTO lo convierte en círculo
+                .size(60.dp)
+                .clip(CircleShape)
                 .background(color),
-            contentAlignment = Alignment.Center  // ← Centra el icono dentro del círculo
+            contentAlignment = Alignment.Center
         ) {
             Icon(
                 imageVector = icon,
                 contentDescription = label,
-                tint = Color.White,       // ← Icono blanco
-                modifier = Modifier.size(30.dp)  // ✅ Icono más chico (antes 36.dp)
+                tint = Color.White,
+                modifier = Modifier.size(30.dp)
             )
         }
 
-        Spacer(modifier = Modifier.height(6.dp))  // ← Espacio reducido
+        Spacer(modifier = Modifier.height(6.dp))
 
-        // Texto debajo del círculo
         Text(
             text = label,
-            fontSize = 13.sp,  // ✅ Texto más chico
-            color = Color.White,  // ✅ BLANCO para verse sobre fondo oscuro
+            fontSize = 13.sp,
+            color = Color.White,
             fontWeight = FontWeight.Medium
         )
     }
 }
 
-/**
- * Lista de acciones rápidas
- * Similar a la imagen de Lifesum (Resumen diario, Desayuno, etc.)
- */
 @Composable
 private fun QuickActionsList() {
-    Column(
-        modifier = Modifier.fillMaxWidth()
-    ) {
-        // Items de acciones rápidas
+    Column(modifier = Modifier.fillMaxWidth()) {
         QuickActionItem(
             icon = "☀️",
             label = "Resumen diario",
-            backgroundColor = Color(0xFFE8F5E9)  // Verde claro
+            backgroundColor = Color(0xFFE8F5E9)
         )
-
         Spacer(modifier = Modifier.height(8.dp))
 
         QuickActionItem(
             icon = "🍞",
             label = "Desayuno",
-            backgroundColor = Color(0xFFFFF3E0)  // Naranja claro
+            backgroundColor = Color(0xFFFFF3E0)
         )
-
         Spacer(modifier = Modifier.height(8.dp))
 
         QuickActionItem(
             icon = "🍲",
             label = "Almuerzo",
-            backgroundColor = Color(0xFFE3F2FD)  // Azul claro
+            backgroundColor = Color(0xFFE3F2FD)
         )
-
         Spacer(modifier = Modifier.height(8.dp))
 
         QuickActionItem(
             icon = "🍽️",
             label = "Cena",
-            backgroundColor = Color(0xFFF3E5F5)  // Morado claro
-        )
-
-        Spacer(modifier = Modifier.height(8.dp))
-
-        QuickActionItem(
-            icon = "🍎",
-            label = "Bocadillo",
-            backgroundColor = Color(0xFFFCE4EC)  // Rosa claro
+            backgroundColor = Color(0xFFF3E5F5)
         )
     }
 }
 
-/**
- * Item individual de acción rápida
- * Fila con emoji + texto
- */
 @Composable
 private fun QuickActionItem(
     icon: String,
@@ -264,19 +229,12 @@ private fun QuickActionItem(
         modifier = Modifier
             .fillMaxWidth()
             .background(backgroundColor, shape = RoundedCornerShape(12.dp))
-            .clickable { /* TODO: Acción al hacer clic */ }
+            .clickable { }
             .padding(horizontal = 16.dp, vertical = 12.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
-        // Emoji o icono
-        Text(
-            text = icon,
-            fontSize = 24.sp
-        )
-
+        Text(text = icon, fontSize = 24.sp)
         Spacer(modifier = Modifier.width(12.dp))
-
-        // Texto
         Text(
             text = label,
             fontSize = 16.sp,

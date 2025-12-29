@@ -1,7 +1,9 @@
 package com.ifts4.practicenavigationcompose.screen.login.model
 
+import androidx.compose.runtime.Stable
 
 
+@Stable
 sealed interface LoginUiAction {
 
     data object BtnLoginClick: LoginUiAction

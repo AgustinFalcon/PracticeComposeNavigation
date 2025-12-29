@@ -1,6 +1,9 @@
 package com.ifts4.practicenavigationcompose.screen.registry.model
 
+import androidx.compose.runtime.Stable
 
+
+@Stable
 sealed interface RegisterUiState {
 
     data object Loading: RegisterUiState
